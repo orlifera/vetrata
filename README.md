@@ -45,6 +45,8 @@ Pictures stay in memory and are dropped when the board closes. Vetrata never goe
 
 Windows on other Spaces and minimised windows have no preview; if an app has no window on this Space, its icon stands for it. While a password field is in use, macOS hides the keyboard from other apps, and you get the usual switcher.
 
+Tested so far on one display, with simulated key presses and small test windows. Several displays and full screen apps have not been tried. If anything goes wrong with the keyboard, switch Vetrata off in the menu bar or quit it, and the system's own switcher is back.
+
 ## Install
 
     brew install xcodegen
