@@ -1,0 +1,28 @@
+# Push a tag like v1.0.0 and GitHub builds the app and publishes it as a release.
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Test
+        run: xcodegen generate --quiet && xcodebuild -project Vetrata.xcodeproj -scheme Vetrata -derivedDataPath build -destination 'platform=macOS' test
+      - name: Build, sign and zip
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in refs/tags/v*) ./scripts/build.sh "${REF#refs/tags/v}" ;; *) ./scripts/build.sh ;; esac
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "Vetrata $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" dist/Vetrata.zip --clobber

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vetrata: Command-Tab for Mac with Live Previews, Grouped by Project</title>
+<meta name="description" content="Vetrata is a free Command-Tab replacement for Mac. It shows large live previews of your windows and groups them by project. For macOS 26.">
+<link rel="canonical" href="https://vetrata-app.netlify.app/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://vetrata-app.netlify.app/">
+<meta property="og:title" content="Vetrata: see your windows before you switch">
+<meta property="og:description" content="Command-Tab for the Mac with large live previews, grouped by project.">
+<meta property="og:image" content="https://vetrata-app.netlify.app/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#141a2b">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+  @font-face { font-family: Marcellus; src: url(marcellus.woff2) format("woff2"); font-display: swap; }
+  :root { color-scheme: dark; --lead: #141a2b; --gold: #ffd27a; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--lead); color: #eef1fa; font: 18px/1.6 -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; } a { color: inherit; text-underline-offset: 3px; }
+  h1, h2 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+  h1 { font-size: clamp(42px, 6.4vw, 86px); } h2 { font-size: clamp(32px, 4.2vw, 54px); }
+  p { margin: 0; max-width: 54ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } kbd { font: inherit; font-weight: 600; } .small { font-size: 15px; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+  header { padding-block: 64px 36px; display: grid; gap: 20px; } header p { font-size: 20px; }
+  .get { display: inline-block; justify-self: start; background: var(--gold); color: #2b1c02; padding: 13px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; }
+  /* The glass: coloured panes held by lead, with the board on top. */
+  .glass { position: relative; display: grid; place-items: center; padding: 56px 24px; overflow: hidden; }
+  .glass > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .board { position: relative; background: rgb(16 20 36 / .62); -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3); border: 1px solid rgb(255 255 255 / .22); border-radius: 30px; padding: 22px; display: flex; flex-wrap: wrap; gap: 14px 10px; max-width: 694px; }
+  .group { display: flex; flex-direction: column; gap: 6px; } .group b { padding-left: 8px; font-size: 16px; } .tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tile { font: inherit; font-size: 14px; color: inherit; background: none; border: 2px solid transparent; border-radius: 16px; padding: 7px; width: 196px; cursor: pointer; display: grid; gap: 6px; text-align: center; }
+  .tile[aria-selected=true] { border-color: #8fc6ff; background: rgb(110 170 255 / .28); }
+  .tile i { display: block; height: 112px; border-radius: 8px; padding: 10px; text-align: left; overflow: hidden; } .tile i::before { content: ""; display: block; width: 30px; height: 6px; margin-bottom: 10px; background: radial-gradient(circle 3px, #ff6b60 98%, #0000) 0 0/6px 6px no-repeat, radial-gradient(circle 3px, #ffc34d 98%, #0000) 10px 0/6px 6px no-repeat, radial-gradient(circle 3px, #4fd06a 98%, #0000) 20px 0/6px 6px no-repeat; }
+  .tile u { display: block; height: 5px; border-radius: 3px; margin-bottom: 7px; background: var(--c); width: var(--w); margin-left: var(--l, 0); }
+  .dark { background: #171d2c; } .light { background: #f6f6f4; }
+  #said { min-height: 1.6em; padding-top: 16px; }
+  main > section { padding-block: 64px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 64px; align-items: center; } .two > div > * + * { margin-top: 18px; }
+  .two .panel { width: 310px; justify-self: center; border-radius: 14px; } figure { margin: 36px 0 0; } figure img { border-radius: 16px; } figcaption { font-size: 15px; padding-top: 10px; color: #b9c1d8; }
+  ol, ul { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
+  footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } header { padding-top: 44px; } .glass { padding: 28px 14px; } .board { padding: 14px; border-radius: 24px; } .tile { width: 142px; } .tile i { height: 84px; } main > section { padding-block: 44px; } }
+</style>
+</head>
+<body>
+<header class="wrap"><h1>See your windows before you switch</h1><p>Vetrata replaces Command-Tab on your Mac. It shows your windows as large live previews, and keeps the ones from the same project together.</p><a class="get" href="#install">Get Vetrata</a></header>
+<div class="glass">
+  <svg viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true"><g stroke="#141a2b" stroke-width="9" stroke-linejoin="round"><path fill="#2f86cc" d="M0 0h330l-70 210L0 170z"/><path fill="#f0a94b" d="M330 0h420l60 190-300 90-250-70z"/><path fill="#d2563f" d="M750 0h450v150l-390 40z"/><path fill="#2b8873" d="M0 170l260 40-60 350H0z"/><path fill="#c9607f" d="M260 210l250 70 40 280H200z"/><path fill="#6656c4" d="M510 280l300-90 130 370H550z"/><path fill="#3aa0c8" d="M810 190l390-40v410H940z"/></g></svg>
+  <div><div class="board" id="board" role="listbox" aria-label="Sample windows" aria-orientation="horizontal"></div></div>
+</div>
+<main class="wrap">
+  <p id="said" role="status">Try it: click a window, or use the arrow keys.</p>
+  <section><div class="two"><div><h2>The keys you already know</h2><p>Hold <kbd>⌘</kbd> and press <kbd>Tab</kbd> to move along. The arrow keys work too, and so does the mouse. Let go to switch, or press <kbd>Esc</kbd> to stay.</p></div><div><p>A quick press takes you back to the last window, without showing anything.</p><p>The previews are live, so you can see whether the build has finished before you go there.</p></div></div>
+    <figure><img src="board.webp" alt="Vetrata’s board of glass over a wallpaper: three windows under bakery-site, two under tide-clock and one under Everything else" width="1800" height="1093" loading="lazy"><figcaption>The real board, with sample windows over a print by Hokusai.</figcaption></figure></section>
+  <section class="two"><div><h2>Your editor, terminal and browser, side by side</h2><p>Tell Vetrata where you keep your projects. Each folder in there becomes a group.</p><p>A window joins a group when its file is in that folder, or when its title mentions the folder’s name. The rest goes under “Everything else”.</p></div><img class="panel" src="panel.webp" alt="Vetrata’s panel, with a switch and the list of project folders" width="620" height="580" loading="lazy"></section>
+  <section class="two" style="align-items:start"><div><h2>What it needs, and why</h2><p>Your Mac asks you to allow two things.</p></div><ul><li><b>Accessibility</b>, to answer Command-Tab and bring a window to the front. It acts on Command-Tab, and on other keys only while the board is open.</li><li><b>Screen Recording</b>, for the previews and window titles. The pictures stay in memory and are gone when you let go.</li><li>Vetrata never goes online.</li></ul></section>
+  <section class="two" id="install" style="align-items:start"><div><h2>Put it on your Mac</h2><p>You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><p><a class="get" href="Vetrata.zip" download>Download for Mac</a></p><p class="small">Vetrata VERSION, SIZE_MB MB</p></div>
+    <div><ol><li>Unzip the download and drag <b>Vetrata</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li><li>Click Vetrata in the menu bar and allow the two things it asks for.</li></ol><p class="small">Windows on another Space, and minimised ones, appear as their app’s icon without a preview.</p><p class="small">To check the download, run <code>shasum -a 256 ~/Downloads/Vetrata.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></section>
+</main>
+<footer class="wrap"><a href="https://github.com/orlifera/vetrata">Source on GitHub</a><a href="https://lanterna-app.netlify.app/">Lanterna, which dims the windows you’re not using</a></footer>
+<script>
+{
+  const board = document.getElementById("board"), said = document.getElementById("said");
+  const groups = [["bakery-site", [["index.html", "code", "#6ea8ff"], ["Fresh bread daily", "page", "#d9935a"], ["~/bakery-site", "shell", "#7fe08a"]]], ["tide-clock", [["Tide.swift", "code", "#e27be0"], ["tide-clock", "shell", "#6fe0dc"]]], ["Everything else", [["Holiday plans", "page", "#6fbf62"]]]];
+  const line = (c, w, l = 0) => `<u style="--c:${c};--w:${w}%;--l:${l}%"></u>`, faint = "#ffffff59", grey = "#00000033";
+  const art = { code: c => line(c, 30) + line(faint, 55, 8) + line(c, 38, 16) + line(faint, 46, 16) + line(c, 26, 8) + line(faint, 40), shell: c => line(c, 12) + line(faint, 60) + line(faint, 44) + line(c, 12) + line(faint, 52), page: c => `<u style="--c:${c};--w:100%;height:34px"></u>` + line("#0009", 50) + line(grey, 86) + line(grey, 70) };
+  for (const [name, windows] of groups) {
+    const g = document.createElement("div"); g.className = "group"; g.setAttribute("role", "group"); g.setAttribute("aria-label", name); g.innerHTML = `<b>${name}</b><div class="tiles" role="presentation"></div>`;
+    for (const [title, look, colour] of windows) { const t = document.createElement("button"); t.type = "button"; t.className = "tile"; t.setAttribute("role", "option"); t.dataset.title = title; t.innerHTML = `<i class="${look === "page" ? "light" : "dark"}">${art[look](colour)}</i><span>${title}</span>`; g.lastChild.append(t); }
+    board.append(g);
+  }
+  const tiles = [...board.querySelectorAll(".tile")];
+  const pick = (n, focus) => { tiles.forEach((t, i) => { t.setAttribute("aria-selected", i === n); t.tabIndex = i === n ? 0 : -1; }); if (focus) tiles[n].focus(); };
+  const go = t => { said.textContent = `You’d be in “${t.dataset.title}” now.`; };
+  tiles.forEach((t, i) => t.addEventListener("click", () => { pick(i, true); go(t); }));
+  board.addEventListener("keydown", e => {
+    const n = tiles.indexOf(document.activeElement), at = t => t.getBoundingClientRect(); if (n < 0) return;
+    let to = { ArrowRight: n + 1, ArrowLeft: n - 1 }[e.key];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const me = at(tiles[n]), down = e.key === "ArrowDown", rest = tiles.map((t, i) => [i, at(t)]).filter(([, r]) => down ? r.top > me.top + 20 : r.top < me.top - 20);
+      if (rest.length) { const near = rest.reduce((a, b) => { const d = r => Math.abs(r[1].top - me.top) * 10 + Math.abs(r[1].left - me.left); return d(b) < d(a) ? b : a; }); to = near[0]; } else to = n;
+    }
+    if (to === undefined) return; e.preventDefault(); pick((to + tiles.length) % tiles.length, true);
+  });
+  pick(1);
+}
+</script>
+</body>
+</html>
