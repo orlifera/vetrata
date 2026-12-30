@@ -65,11 +65,11 @@ $a = OpenFile "$code/bakery-site list.txt" 40 60 420 300; $b = OpenFile "$code/b
 # Windows guards the front with a time limit. Servers can have it at zero, and then everybody may take the front and the test would prove nothing.
 Front $a; "  the guard of the front was $([More]::LockTimeout) ms"; [More]::LockTimeout = 200000; Check 'Windows guards the front, as on a PC' ([More]::LockTimeout -eq 200000) ([More]::LockTimeout)
 Front $b; Front $a; QuickTap; Check "before: Windows' own Alt+Tab works here" (FrontIs $b) (Who)
-$script = "Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport(`"user32.dll`")] public static extern bool SetForegroundWindow(IntPtr h); }'; [W]::SetForegroundWindow([IntPtr]$([long]$c))"
-Front $a; [More]::Tap(0x24); Start-Process powershell.exe "-NoProfile -Command `"$($script -replace '"', '\"')`"" -WindowStyle Hidden -Wait; Start-Sleep -Milliseconds 500
-Check 'a program that just asks for the front does not get it' ([Win]::GetForegroundWindow() -ne $c) (Who)
+$ask = "Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr h); }'; Start-Sleep 6; [W]::SetForegroundWindow([IntPtr]$([long]$c))"
+Front $a; $asker = Start-Process powershell.exe "-NoProfile -EncodedCommand $([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ask)))" -NoNewWindow -PassThru; Start-Sleep 4; [More]::Tap(0x24); $asker.WaitForExit(30000) | Out-Null; Start-Sleep -Milliseconds 500 # a new program may take the front until the next key
+Check 'a program that just asks for the front does not get it' ([Win]::GetForegroundWindow() -eq $a) (Who)
 
-$blink = Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot/blinker.ps1`" -Title Blinker -X 80 -Y 380" -PassThru -WindowStyle Hidden; $script:Started += $blink
+$blink = Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot/blinker.ps1`" -Title Blinker -X 80 -Y 380" -PassThru -NoNewWindow; $script:Started += $blink
 $red = Wait-Window { [Win]::Title($_) -eq 'Blinker' }
 Start-Process explorer.exe (Resolve-Path "$code/tide-clock/src").Path.Replace('/', '\'); $folder = Wait-Window { [Win]::Class($_) -eq 'CabinetWClass' }; Start-Sleep 2
 $app = StartApp 'switch' (@{ parents = @("$code".Replace('/', '\')) } | ConvertTo-Json); Start-Sleep 4
@@ -139,9 +139,11 @@ Check 'the first board is as quick as the others' ($ready[0] -lt 150) $ready[0]
 $process.Refresh(); $now = [More]::GetGuiResources($process.Handle, 1) + [More]::GetGuiResources($process.Handle, 0); Check 'nothing is left behind after all this' ($now -lt $gui + 40 -and $process.HandleCount -lt $handles + 150) "$gui to $now, $handles to $($process.HandleCount)"
 Start-Sleep 3; $cpu = $process.TotalProcessorTime; Start-Sleep 6; $process.Refresh(); $used = ($process.TotalProcessorTime - $cpu).TotalMilliseconds; Check 'at rest it does next to nothing' ($used -lt 120) "$used ms in 6 s"
 
-# Windows takes away a hook that is too slow. The app notices and puts it back.
-Front $b; Front $a; [More]::Post('app.vetrata.test.stall'); Start-Sleep -Milliseconds 500; foreach ($i in 1..24) { [More]::Tap(0x24); Start-Sleep -Milliseconds 1100; if (Select-String -Path "$($app.Data)/log.txt" -Pattern 'taken the keyboard hook away' -Quiet) { break } }
-Check 'a hook that Windows took away comes back' ([bool](Select-String -Path "$($app.Data)/log.txt" -Pattern 'taken the keyboard hook away' -Quiet)) "after $i keys"; "  after $i keys"
+# Windows takes away a hook that is too slow. The app notices and puts it back. First by being slow, then by losing it outright.
+$back = { @(Select-String -Path "$($app.Data)/log.txt" -Pattern 'taken the keyboard hook away').Count }
+Front $b; Front $a; [More]::Post('app.vetrata.test.stall'); Start-Sleep -Milliseconds 500; foreach ($i in 1..34) { [More]::Tap(0x24); Start-Sleep -Milliseconds 1600; if ((& $back) -gt 0) { break } }
+$slow = @(Select-String -Path "$($app.Data)/log.txt" -Pattern 'slow answer').Count; "  $slow slow answers in $i keys, put back $(& $back) times"; Select-String -Path "$($app.Data)/log.txt" -Pattern 'slow answer' | Select-Object -Last 1 | ForEach-Object { "  $($_.Line)" }
+Start-Sleep 3; $n = & $back; [More]::Post('app.vetrata.test.lose'); Start-Sleep 2; Front $b; [More]::Tap(0x24); Start-Sleep 1; Check 'a lost hook comes back with the next key' ((& $back) -eq $n + 1) "$n to $(& $back)"
 Start-Sleep 2; Front $b; Front $a; Hold; Check 'and the board opens again' ([bool](BoardWindow)); Release; Check 'and switches' (FrontIs $b) (Who)
 TrayPicture $app 'tray-on'
 

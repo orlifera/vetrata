@@ -33,7 +33,7 @@ sealed class Switcher
         Native.SetWinEventHook(Native.EVENT_SYSTEM_MINIMIZESTART, Native.EVENT_SYSTEM_MINIMIZESTART, 0, hear, 0, 0, Native.WINEVENT_OUTOFCONTEXT | Native.WINEVENT_SKIPOWNPROCESS);
         recent.Used(Windows.Top(Native.GetForegroundWindow()));
         store.Changed += Refresh; var d = Dispatcher.CurrentDispatcher; Learn(() => d.BeginInvoke(DispatcherPriority.Background, Rehearse));
-        if (Host.CustomData != null) Messages.On("app.vetrata.test.stall", () => hook.Stall(20));
+        if (Host.CustomData != null) { Messages.On("app.vetrata.test.stall", () => hook.Stall(30)); Messages.On("app.vetrata.test.lose", hook.Lose); }
         Refresh();
     }
     void Refresh() { if (store.State.On) hook.Start(); else { hook.Dispose(); Close(); } Learn(); }

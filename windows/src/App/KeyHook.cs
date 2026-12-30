@@ -12,7 +12,7 @@ namespace Vetrata;
 sealed unsafe class KeyHook : IDisposable
 {
     readonly Keys keys = new(); readonly Action<KeyAction> tell; readonly Native.HookProc proc;
-    Thread? thread; uint id; nint hook; long heard, asked; int stall;
+    Thread? thread; uint id; nint hook; long heard, asked; int stall, slow, raw;
     /// How many times it had to be put back.
     public int Returned { get; private set; }
 
@@ -32,13 +32,16 @@ sealed unsafe class KeyHook : IDisposable
     /// The interface has taken up the last request.
     public void Answered() => Volatile.Write(ref asked, 0);
     /// For the tests: makes the hook too slow for Windows, for this many keys.
-    public void Stall(int count) => Volatile.Write(ref stall, count);
+    public void Stall(int count) { slow = raw = 0; Volatile.Write(ref stall, count); }
+    /// For the tests: takes the hook away, as Windows does.
+    public void Lose() => Native.PostThreadMessage(id, Lost, 0, 0);
+    const uint Lost = 0x8001;
 
     void Run(ManualResetEventSlim ready)
     {
         id = Native.GetCurrentThreadId(); heard = Environment.TickCount64;
         using var ear = new Ear(this); Put(); ready.Set();
-        while (Native.GetMessage(out var m, 0, 0, 0) > 0) Native.DispatchMessage(ref m);
+        while (Native.GetMessage(out var m, 0, 0, 0) > 0) if (m.Window == 0 && m.Message == Lost) Native.UnhookWindowsHookEx(hook); else Native.DispatchMessage(ref m);
         Native.UnhookWindowsHookEx(hook); hook = 0;
     }
     void Put()
@@ -53,7 +56,7 @@ sealed unsafe class KeyHook : IDisposable
         long now = Environment.TickCount64; heard = now;
         if (k->Extra != Native.Mark)
         {
-            if (stall > 0) { stall--; Thread.Sleep(1500); heard = Environment.TickCount64; return Native.CallNextHookEx(0, code, w, k); }
+            if (stall > 0) { stall--; Host.Log($"slow answer {++slow}, {raw} keys by the other way"); Thread.Sleep(1500); heard = Environment.TickCount64; return Native.CallNextHookEx(0, code, w, k); }
             int key = k->Code; bool up = (k->Flags & Native.LLKHF_UP) != 0, alt = (k->Flags & Native.LLKHF_ALTDOWN) != 0, shift = false, other = false, down = false;
             if (keys.Cares(key, up))
             {
@@ -82,6 +85,7 @@ sealed unsafe class KeyHook : IDisposable
         }
         protected override void WndProc(ref Forms.Message m)
         {
+            if (m.Msg == Native.WM_INPUT) owner.raw++;
             if (m.Msg == Native.WM_INPUT && Environment.TickCount64 - owner.heard > 1000) owner.Again();
             base.WndProc(ref m);
         }
