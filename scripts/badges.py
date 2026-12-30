@@ -21,7 +21,7 @@ def coverage(bundle):
 
 
 def width(text):
-    return round(sum(3.9 if c in "ijl.,!1 " else 5 if c in "frt" else 10.5 if c in "mw%" else 7.1 for c in text))
+    return round(sum(3.9 if c in "ijl.,! " else 5 if c in "frt" else 10.5 if c in "mw%" else 7.1 for c in text))
 
 
 def badge(label, value, color):
