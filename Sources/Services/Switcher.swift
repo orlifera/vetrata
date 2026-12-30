@@ -106,8 +106,9 @@ import SwiftUI
     }
     #if DEBUG
     /// Shows made-up windows, for the pictures in the README.
+    func sample(_ groups: [Group], _ made: [String: CGImage], in s: CGSize) { board = Board(groups, width: s.width, height: s.height); pictures = made; chosen = board.order[1].id }
     func sample(_ groups: [Group], _ made: [String: CGImage], on s: NSScreen) -> NSPanel {
-        board = Board(groups, width: s.visibleFrame.width * 0.8, height: s.visibleFrame.height * 0.8); pictures = made; chosen = board.order[1].id
+        sample(groups, made, in: CGSize(width: s.visibleFrame.width * 0.8, height: s.visibleFrame.height * 0.8))
         let p = Self.makePanel(); show(p, on: s); return p
     }
     #endif

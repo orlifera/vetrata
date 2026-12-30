@@ -8,9 +8,9 @@ struct PanelView: View {
             HStack { Text("Vetrata").font(.system(size: 20, weight: .semibold)); Spacer(); Toggle("Use Vetrata for Command-Tab", isOn: Binding(get: { store.state.on }, set: { v in store.update { $0.on = v } })).toggleStyle(.switch).labelsHidden() }
             TimelineView(.periodic(from: .now, by: 2)) { _ in
                 VStack(alignment: .leading, spacing: 10) {
-                    if AXIsProcessTrusted() { Text(store.state.on ? "Hold ⌘ and press Tab." : "Command-Tab works as usual.").foregroundStyle(.secondary) }
+                    if Allowed.accessibility { Text(store.state.on ? "Hold ⌘ and press Tab." : "Command-Tab works as usual.").foregroundStyle(.secondary) }
                     else { ask("To answer ⌘ Tab and switch windows, Vetrata needs Accessibility.", "Allow Accessibility") { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) } }
-                    if !CGPreflightScreenCaptureAccess() { ask("To show previews and window titles, it needs Screen Recording.", "Allow Screen Recording") { CGRequestScreenCaptureAccess() } }
+                    if !Allowed.screenRecording { ask("To show previews and window titles, it needs Screen Recording.", "Allow Screen Recording") { CGRequestScreenCaptureAccess() } }
                 }
             }
             Divider()

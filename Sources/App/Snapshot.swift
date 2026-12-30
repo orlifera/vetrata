@@ -6,26 +6,32 @@ import SwiftUI
 /// Draws the panel into a file without showing it, for the pictures in the README. Not part of release builds.
 @MainActor enum Snapshot {
     static func take(to path: String) {
+        if ProcessInfo.processInfo.environment["VETRATA_SWITCHER"] != nil { switcher(to: path); return }
         let v = NSHostingView(rootView: PanelView().background(Color(nsColor: .windowBackgroundColor))), w = NSWindow(contentRect: CGRect(origin: .zero, size: v.fittingSize), styleMask: .borderless, backing: .buffered, defer: false)
-        w.contentView = v
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            let v = w.contentView!; v.layoutSubtreeIfNeeded()
-            let r = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(v.bounds.width * 2), pixelsHigh: Int(v.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-            r.size = v.bounds.size; v.cacheDisplay(in: v.bounds, to: r)
-            try? r.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path)); exit(0)
-        }
+        w.contentView = v; Shot.save(w, to: path, fit: true)
     }
 
-    /// The board with sample windows, on top of a picture that hides the real desktop. Only these two windows are photographed.
-    static func board(to path: String, over picture: String) {
-        let s = NSScreen.main!, back = NSWindow(contentRect: s.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        back.level = .popUpMenu; let i = NSImageView(image: NSImage(contentsOfFile: picture)!); i.imageScaling = .scaleAxesIndependently; back.contentView = i; back.orderFrontRegardless()
+    /// The board alone, on a plain colour. Needs no permission.
+    private static func switcher(to path: String) {
+        let (g, made) = windows(); Switcher.shared.sample(g, made, in: CGSize(width: 1100, height: 760))
+        let v = NSHostingView(rootView: SwitcherView(switcher: .shared).background(Color(nsColor: .windowBackgroundColor))); v.safeAreaRegions = []
+        let w = NSWindow(contentRect: CGRect(origin: .zero, size: v.fittingSize), styleMask: .borderless, backing: .buffered, defer: false); w.contentView = v; Shot.save(w, to: path, fit: true)
+    }
+    /// Invented windows and their pictures.
+    private static func windows() -> ([Group], [String: CGImage]) {
         var n: UInt32 = 0, made: [String: CGImage] = [:]
         func pane(_ app: String, _ title: String, _ look: Mock.Look, _ hue: Double) -> Pane {
             n += 1; let r = ImageRenderer(content: Mock(look: look, hue: hue)); r.scale = 2; made["w\(n)"] = r.cgImage; return Pane(window: n, pid: 0, app: app, title: title, document: nil)
         }
         let g = [Group(name: "bakery-site", panes: [pane("/System/Applications/TextEdit.app", "index.html", .code, 0.58), pane("/Applications/Safari.app", "Fresh bread daily", .page, 0.08), pane("/System/Applications/Utilities/Terminal.app", "~/bakery-site", .shell, 0.35)]),
                  Group(name: "tide-clock", panes: [pane("/System/Applications/TextEdit.app", "Tide.swift", .code, 0.85), pane("/System/Applications/Utilities/Terminal.app", "tide-clock", .shell, 0.5)]), Group(name: nil, panes: [pane("/Applications/Safari.app", "Holiday plans", .page, 0.3)])]
+        return (g, made)
+    }
+    /// The board with sample windows, on top of a picture that hides the real desktop. Only these two windows are photographed.
+    static func board(to path: String, over picture: String) {
+        let s = NSScreen.main!, back = NSWindow(contentRect: s.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        back.level = .popUpMenu; let i = NSImageView(image: NSImage(contentsOfFile: picture)!); i.imageScaling = .scaleAxesIndependently; back.contentView = i; back.orderFrontRegardless()
+        let (g, made) = windows()
         let p = Switcher.shared.sample(g, made, on: s)
         Task {
             try? await Task.sleep(for: .seconds(1.2))

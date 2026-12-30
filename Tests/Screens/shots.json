@@ -1,0 +1,9 @@
+{
+  "app": "build/Build/Products/Debug/Vetrata.app/Contents/MacOS/Vetrata",
+  "env": {"VETRATA_DATA": "$DATA", "VETRATA_SNAPSHOT": "$OUT"},
+  "shots": [
+    {"name": "panel-light", "env": {"SHOT_LOOK": "light", "VETRATA_ALLOWED": "1"}, "files": {"state.json": {"parents": ["/Users/Shared/Projects", "/Users/Shared/Clients"]}}},
+    {"name": "panel-dark-asking", "env": {"SHOT_LOOK": "dark", "VETRATA_ALLOWED": "0"}},
+    {"name": "switcher", "env": {"SHOT_LOOK": "light", "VETRATA_SWITCHER": "1"}}
+  ]
+}

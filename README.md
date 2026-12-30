@@ -68,3 +68,5 @@ Push a tag like `v1.0.0` and GitHub builds a release. `scripts/deploy-site.sh` t
 ## Tests
 
 GitHub runs the tests on every push. Core coverage is the share of lines in `Sources/Core`, the app's logic, that they run. Windows and calls to macOS are left out of that number. The run fails if it drops below 100%.
+
+GitHub also draws the main screens with invented data and compares them, pixel by pixel, with the pictures in `Tests/Screens`. After a change you want, let GitHub draw the new ones, take them with `swift -O scripts/screens.swift accept`, look at them and commit them.
