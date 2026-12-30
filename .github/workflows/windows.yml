@@ -1,0 +1,49 @@
+# The Windows version: tests the core, builds the app, and tries it on the desktop of GitHub's Windows machine.
+# Push a tag like windows-v0.1.0 to publish it as a pre-release.
+name: Windows
+on:
+  push:
+    branches-ignore: [badges]
+    tags: ['windows-v*']
+    paths: ['windows/**', 'scripts/build-windows.sh', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['windows/**', 'scripts/build-windows.sh', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Test the core
+        run: dotnet test windows/tests/Core.Tests -c Release
+      - name: Build
+        shell: bash
+        run: scripts/build-windows.sh win-x64 && scripts/build-windows.sh win-arm64
+      - name: Try it on the desktop
+        shell: pwsh
+        run: windows/tests/live/live.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-live
+          path: build/live
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vetrata-Windows
+          path: build/windows/*.zip
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/windows-v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --prerelease --latest=false --title "Vetrata for Windows ${GITHUB_REF_NAME#windows-v} (beta)" \
+            --notes "The first Windows version. It passes its tests on GitHub's Windows machine, but nobody has used it on a real PC yet. It is not signed: Windows may warn, then choose More info > Run anyway."
+          gh release upload "$GITHUB_REF_NAME" build/windows/*.zip --clobber
