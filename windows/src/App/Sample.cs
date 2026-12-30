@@ -20,7 +20,7 @@ static class Sample
     public static FrameworkElement Board()
     {
         Pane P(int n) => new(n, all[n].Title);
-        var b = new Board([new Group("bakery-site", [P(0), P(1), P(2)]), new Group("tide-clock", [P(3), P(4)]), new Group(null, [P(5)])], 1100, 760);
+        var b = new Board([new Group("bakery-site", [P(0), P(1), P(2)]), new Group("tide-clock", [P(3), P(4)]), new Group(null, [P(5)])], 900, 700); // small enough for the screen of GitHub's machine, or the picture is cut
         ImageSource? Icon(nint w) => Windows.File(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), all[w].Program));
         var tiles = new System.Collections.Generic.Dictionary<nint, BoardWindow.Tile>(); var v = BoardWindow.Build(b, tiles, Icon, Icon, _ => { }, p => Mock(all[p.Window].Look, all[p.Window].Hue)); tiles[1].Mark(true); return v;
     }

@@ -30,16 +30,17 @@ static class Program
     {
         static string Hint(bool on) => on ? "Hold Alt and press Tab." : "Alt+Tab works as usual.";
         var s = store.State; var hint = Ui.Text(Hint(s.On), faint: true);
+        var on = Ui.Check("On", s.On, v => { store.Update(x => x with { On = v }); hint.Text = Hint(v); }); on.MinWidth = 0;
         var folders = Ui.Column(8, Ui.Text("Project folders", bold: true), Ui.Text("Every folder inside these is a project.", 13, faint: true));
         void Add(FrameworkElement e, double gap) { e.Margin = new Thickness(0, gap, 0, 0); folders.Children.Add(e); }
         foreach (var p in s.Parents)
         {
             var t = Ui.Text(p); t.TextWrapping = TextWrapping.NoWrap; t.TextTrimming = TextTrimming.CharacterEllipsis; t.ToolTip = p;
-            Add(Ui.Between(t, Ui.IconButton("\uE738", $"Remove {p}", () => { store.Update(x => x.Without(p)); panel.Rebuild(); })), 4);
+            Add(Ui.Between(t, Ui.IconButton("\uECC9", $"Remove {p}", () => { store.Update(x => x.Without(p)); panel.Rebuild(); })), 4);
         }
         var add = Ui.Button("Add folder…", Ask); add.HorizontalAlignment = HorizontalAlignment.Left; Add(add, 8);
         return Ui.Column(14,
-            Ui.Between(Ui.Text("Vetrata", 20, bold: true), Ui.Check("On", s.On, v => { store.Update(x => x with { On = v }); hint.Text = Hint(v); })), hint,
+            Ui.Between(Ui.Text("Vetrata", 20, bold: true), on), hint,
             Ui.Divider(), folders, Ui.Divider(),
             Ui.Check("Open when I sign in", Startup.On, v => Startup.On = v), Ui.Between(Ui.Text(""), Ui.Button("Quit", Host.Quit)));
     }

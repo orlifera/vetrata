@@ -32,11 +32,11 @@ public static class More {
 '@
 $ALT = 0x12; $TAB = 0x09; $SHIFT = 0x10; $ESC = 0x1B
 function OpenFile($path, $x, $y, $w, $h) { # Notepad with a file
-  $old = [Win]::Of(0); Start-Process notepad.exe $path; $found = [IntPtr]::Zero
+  $old = [Win]::Of(0); Start-Process notepad.exe $path; $found = $null # not a zero IntPtr, which counts as true
   $end = (Get-Date).AddSeconds(20); while (-not $found -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 200; $found = [Win]::Of(0) | Where-Object { $_ -notin $old -and [Win]::Class($_) -eq 'Notepad' } | Select-Object -First 1 }
   if (-not $found) { throw 'Notepad did not open' }; [Win]::MoveWindow($found, $x, $y, $w, $h, $true) | Out-Null; Start-Sleep -Milliseconds 400; return $found
 }
-function Wait-Window([scriptblock]$which) { $end = (Get-Date).AddSeconds(25); while ((Get-Date) -lt $end) { $f = [Win]::Of(0) | Where-Object $which | Select-Object -First 1; if ($f) { return $f }; Start-Sleep -Milliseconds 200 }; return [IntPtr]::Zero }
+function Wait-Window([scriptblock]$which) { $end = (Get-Date).AddSeconds(25); while ((Get-Date) -lt $end) { $f = [Win]::Of(0) | Where-Object $which | Select-Object -First 1; if ($f) { return $f }; Start-Sleep -Milliseconds 200 }; return $null }
 function FrontIs($h) { $end = (Get-Date).AddSeconds(2); while ((Get-Date) -lt $end) { if ([Win]::GetForegroundWindow() -eq $h) { return $true }; Start-Sleep -Milliseconds 15 }; return $false }
 function Who { $f = [Win]::GetForegroundWindow(); "in front: $f $([Win]::Class($f)) '$([Win]::Title($f))'" }
 function BoardWindow { [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Vetrata board' -and -not [More]::Cloaked($_) } | Select-Object -First 1 }
@@ -115,7 +115,7 @@ Check 'the dialog comes to the front' (FrontIs $dialog) (Who); [More]::Tap($ESC)
 
 # An app from the Store, whose windows belong to another program.
 Start-Process ms-settings:; $settings = Wait-Window { [Win]::Class($_) -eq 'ApplicationFrameWindow' -and -not [More]::Cloaked($_) }; Start-Sleep 3
-if ($settings -and $settings -ne [IntPtr]::Zero) { Front $a; Hold; $bd = Board; Picture 'board-store-app' | Out-Null; Check 'a Store app is on the board once' (@($bd.Order | Where-Object { [Win]::Title($_) -eq [Win]::Title($settings) }).Count -eq 1) $bd.Text; Release; Check 'and comes to the front' (FrontIs $settings) (Who) } else { '  no Store app here' }
+if ($settings) { Front $a; Hold; $bd = Board; Picture 'board-store-app' | Out-Null; Check 'a Store app is on the board once' (@($bd.Order | Where-Object { [Win]::Title($_) -eq [Win]::Title($settings) }).Count -eq 1) $bd.Text; Release; Check 'and comes to the front' (FrontIs $settings) (Who) } else { '  no Store app here' }
 
 # Another virtual desktop.
 Front $a; [Win]::Keys(0x11, 0x5B, 0x44); Start-Sleep 2
@@ -152,7 +152,7 @@ Hold; Picture 'after-a-crash' | Out-Null; Release; Start-Sleep -Milliseconds 500
 # Off, with the switch in the panel.
 $app = StartApp 'off' '{}' @{ VETRATA_PANEL = '1'; VETRATA_KEEP = '1' }; Start-Sleep 4; Picture 'panel-on-desktop' | Out-Null
 $panel = [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Vetrata' -and [Win]::OnScreen($_, 200) } | Select-Object -First 1; Check 'the panel opens' ([bool]$panel)
-$r = New-Object Win+Rect; [Win]::GetWindowRect($panel, [ref]$r) | Out-Null; [Win]::Click($r.Right - 58, $r.Top + 34); Start-Sleep 1; Picture 'panel-off' | Out-Null
+$r = New-Object Win+Rect; [Win]::GetWindowRect($panel, [ref]$r) | Out-Null; [Win]::Click($r.Right - 50, $r.Top + 38); Start-Sleep 1; Picture 'panel-off' | Out-Null
 Check 'the switch in the panel is saved' ((Get-Content "$($app.Data)/state.json" | ConvertFrom-Json).on -eq $false)
 Front $b; Front $a; QuickTap; Check "switched off, Windows' own Alt+Tab works" (FrontIs $b) (Who); Check 'and Vetrata stays out of it' (-not (Select-String -Path "$($app.Data)/log.txt" -Pattern 'board ready' -Quiet))
 TrayPicture $app 'tray-off'; StopApp $app

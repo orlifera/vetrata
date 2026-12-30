@@ -21,7 +21,13 @@ SHA=$(shasum -a 256 "$OUT/Vetrata.zip" | awk '{print $1}')
 [ "$WANT" = "sha256:$SHA" ] || { echo "Checksum mismatch: $SHA, expected $WANT" >&2; exit 1; }
 SIZE=$(stat -f %z "$OUT/Vetrata.zip" | awk '{printf "%.1f", $1/1000000}')
 
-sed -e "s/SHA_PLACEHOLDER/$SHA/g" -e "s/SIZE_MB/$SIZE/g" -e "s/Vetrata VERSION/Vetrata $VERSION/g" -e "s/APP_VERSION/$VERSION/g" site/index.html > "$OUT/index.html"
+# The Windows version is linked from its own release, a pre-release with a tag like windows-v0.1.0.
+WIN=$(gh release list --limit 50 --json tagName,publishedAt -q '[.[]|select(.tagName|startswith("windows-v"))]|sort_by(.publishedAt)|last|.tagName // empty')
+[ -n "$WIN" ] || { echo "There is no Windows release to link" >&2; exit 1; }
+WIN_URL="$(gh repo view --json url -q .url)/releases/download/$WIN"
+WIN_MB=$(gh release view "$WIN" --json assets -q '.assets[]|select(.name=="Vetrata-win-x64.zip")|.size' | awk '{printf "%.0f", $1/1000000}')
+
+sed -e "s#WINDOWS_URL#$WIN_URL#g" -e "s/WINDOWS_MB/$WIN_MB/g" -e "s/SHA_PLACEHOLDER/$SHA/g" -e "s/SIZE_MB/$SIZE/g" -e "s/Vetrata VERSION/Vetrata $VERSION/g" -e "s/APP_VERSION/$VERSION/g" site/index.html > "$OUT/index.html"
 sed "s/TODAY/$(date +%F)/" site/sitemap.xml > "$OUT/sitemap.xml"
 cp site/icon.png site/*.jpg site/*.webp site/*.txt site/_headers site/_redirects site/marcellus.woff2 "$OUT/"
 echo "Built $OUT with Vetrata $VERSION ($SIZE MB)"

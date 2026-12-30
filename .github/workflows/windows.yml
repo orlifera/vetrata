@@ -10,13 +10,15 @@ on:
     paths: ['windows/**', 'scripts/build-windows.sh', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
@@ -25,6 +27,11 @@ jobs:
       - name: Build
         shell: bash
         run: scripts/build-windows.sh win-x64 && scripts/build-windows.sh win-arm64
+      # Before the live test, which runs other programs, so that it can't change what is published.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vetrata-Windows
+          path: build/windows/*.zip
       - name: Try it on the desktop
         shell: pwsh
         run: windows/tests/live/live.ps1
@@ -34,16 +41,23 @@ jobs:
           name: windows-live
           path: build/live
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+  publish:
+    needs: windows
+    if: startsWith(github.ref, 'refs/tags/windows-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
         with:
           name: Vetrata-Windows
-          path: build/windows/*.zip
+          path: zips
       - name: Publish
-        if: startsWith(github.ref, 'refs/tags/windows-v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --prerelease --latest=false --title "Vetrata for Windows ${GITHUB_REF_NAME#windows-v} (beta)" \
             --notes "The first Windows version. It passes its tests on GitHub's Windows machine, but nobody has used it on a real PC yet. It is not signed: Windows may warn, then choose More info > Run anyway."
-          gh release upload "$GITHUB_REF_NAME" build/windows/*.zip --clobber
+          gh release upload "$GITHUB_REF_NAME" zips/*.zip --clobber

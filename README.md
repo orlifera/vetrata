@@ -8,7 +8,7 @@
 
 **Command-Tab with large live previews, grouped by project.**
 
-Native Swift, for macOS 26 and later on Apple silicon.
+Native Swift, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.
 
 <img src="docs/images/board.webp" width="860" alt="The board: three windows under bakery-site, two under tide-clock, one under Everything else">
 
@@ -55,6 +55,8 @@ Tested so far on one display, with simulated key presses and small test windows.
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
 
 Without a certificate, macOS may ask for the permissions again after each build.
+
+For Windows, see [Vetrata for Windows](docs/windows.md).
 
 ## Work on it
 
