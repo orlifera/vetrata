@@ -13,11 +13,14 @@ struct Shot: Decodable {
     var name: String
     /// Files for the app's data folder: JSON or text written here, or copies of files next to shots.json.
     var files: [String: JSON]?, copies: [String: String]?
-    var env: [String: String]?, args: [String]?
+    var env: [String: String]?
+    /// Settings that the app keeps in macOS's own store, for this run only.
+    var settings: [String: String]?
     /// How far a colour channel may be off, out of 255, before a pixel counts as changed. Only for pictures from the graphics chip.
     var slack: Int?
 }
-struct List: Decodable { var app: String, env: [String: String], shots: [Shot] }
+/// `env` and `settings` here are for every screen.
+struct List: Decodable { var app: String, env: [String: String], settings: [String: String]?, shots: [Shot] }
 /// Any JSON, kept so that it can be written out again.
 enum JSON: Codable {
     case object([String: JSON]), array([JSON]), string(String), bool(Bool), number(Double), null
@@ -128,8 +131,10 @@ func draw(_ s: Shot, to png: URL) throws -> String? {
     for (k, v) in list.env { env[k] = fill(v) }
     for (k, v) in s.env ?? [:] { env[k] = fill(v) }
     p.environment = env
-    let settings: [String] = ["-AppleLocale", "en_US", "-AppleLanguages", "(en)", "-AppleShowScrollBars", "WhenScrolling"]
-    p.arguments = settings + (s.args ?? []).map(fill)
+    var settings: [String: String] = ["AppleLocale": "en_US", "AppleLanguages": "(en)", "AppleShowScrollBars": "WhenScrolling"]
+    for (k, v) in list.settings ?? [:] { settings[k] = v }
+    for (k, v) in s.settings ?? [:] { settings[k] = v }
+    p.arguments = settings.sorted { $0.key < $1.key }.flatMap { ["-" + $0.key, fill($0.value)] }
     let done = DispatchSemaphore(value: 0); p.terminationHandler = { _ in done.signal() }
     try p.run()
     if done.wait(timeout: .now() + 60) == .timedOut { kill(p.processIdentifier, SIGKILL); done.wait(); return "the app gave no picture in a minute" }
