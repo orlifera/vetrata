@@ -2,6 +2,8 @@
 Add-Type @'
 using System; using System.Runtime.InteropServices; using System.Text;
 public static class More {
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
   [StructLayout(LayoutKind.Sequential)] struct Gui { public int Size, Flags; public IntPtr Active, Focus, Capture, Menu, Move, Caret; public int L, T, R, B; }
   [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref Gui g);
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int k);
@@ -18,12 +20,12 @@ public static class More {
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int s);
   public static bool Cloaked(IntPtr h) { int v; return DwmGetWindowAttribute(h, 14, out v, 4) == 0 && v != 0; }
   public static uint LockTimeout { get { uint v = 0; Get(0x2000, 0, ref v, 0); return v; } set { Set(0x2001, 0, new IntPtr((int)value), 0); } }
-  public static bool InMenu(IntPtr h) { uint p; var g = new Gui(); g.Size = Marshal.SizeOf(g); GetGUIThreadInfo(Win.GetWindowThreadProcessId(h, out p), ref g); return (g.Flags & 4) != 0; }
+  public static bool InMenu(IntPtr h) { uint p; var g = new Gui(); g.Size = Marshal.SizeOf(g); GetGUIThreadInfo(GetWindowThreadProcessId(h, out p), ref g); return (g.Flags & 4) != 0; }
   public static bool Held(int k) { return (GetAsyncKeyState(k) & 0x8000) != 0; }
   public static string Text(IntPtr notepad) { var b = new StringBuilder(4000); SendMessage(FindWindowEx(notepad, IntPtr.Zero, "Edit", null), 0x0D, new IntPtr(4000), b); return b.ToString(); }
   public static void Post(string s) { PostMessage(new IntPtr(0xffff), RegisterWindowMessage(s), IntPtr.Zero, IntPtr.Zero); }
-  public static void Down(byte k) { Win.keybd_event(k, 0, Extended(k), UIntPtr.Zero); }
-  public static void Up(byte k) { Win.keybd_event(k, 0, 2 | Extended(k), UIntPtr.Zero); }
+  public static void Down(byte k) { keybd_event(k, 0, Extended(k), UIntPtr.Zero); }
+  public static void Up(byte k) { keybd_event(k, 0, 2 | Extended(k), UIntPtr.Zero); }
   static uint Extended(byte k) { return k >= 0x25 && k <= 0x28 ? 1u : 0u; }
   public static void Tap(byte k) { Down(k); System.Threading.Thread.Sleep(20); Up(k); System.Threading.Thread.Sleep(40); }
 }
