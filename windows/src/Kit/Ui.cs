@@ -48,7 +48,7 @@ public static class Ui
         AutomationProperties.SetName(t, ""); return t;
     }
     public static Border Divider() { var b = new Border { Height = 1 }; b.SetResourceReference(Border.BackgroundProperty, "DividerStrokeColorDefaultBrush"); return b; }
-    public static CheckBox Check(string s, bool on, Action<bool> set) { var c = new CheckBox { Content = Text(s), IsChecked = on, VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(8, 0, 0, 0) }; AutomationProperties.SetName(c, s); c.Click += (_, _) => set(c.IsChecked == true); return c; }
+    public static CheckBox Check(string s, bool on, Action<bool> set) { var c = new CheckBox { Content = Text(s), IsChecked = on, VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(8, 0, 0, 0), MinWidth = 0 }; AutomationProperties.SetName(c, s); c.Checked += (_, _) => set(true); c.Unchecked += (_, _) => set(false); return c; }
     public static Button Button(string s, Action a, bool main = false)
     {
         var b = new Button { Content = s, Padding = new Thickness(12, 5, 12, 6) }; if (main) b.SetResourceReference(FrameworkElement.StyleProperty, "AccentButtonStyle"); b.Click += (_, _) => a(); return b;

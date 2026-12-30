@@ -21,6 +21,9 @@ public static class Host
     public static int Run(string name, Action start, Action? reopen = null)
     {
         Name = name; CustomData = Env("DATA");
+        if (CustomData != null) CustomData = Path.GetFullPath(CustomData);
+        // Windows looks for programs in the current folder too, which may be Downloads.
+        Environment.CurrentDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
         DataFolder = CustomData ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), name);
         Directory.CreateDirectory(DataFolder);
         if (CustomData == null)
@@ -58,6 +61,8 @@ public static class Host
         }
         catch (IOException) { }
     }
+    /// Shows a file in Explorer.
+    public static void Reveal(string file) => System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"/select,\"{file}\"")?.Dispose();
     /// Repeats on the interface thread for as long as the returned timer is on.
     public static System.Windows.Threading.DispatcherTimer Every(double seconds, Action work)
     {

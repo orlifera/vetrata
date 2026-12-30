@@ -9,7 +9,7 @@ namespace Kit;
 public sealed class Flyout
 {
     readonly Func<UIElement> build; readonly double width;
-    Window? window; DateTime closed, opened;
+    Window? window; Display? on; DateTime closed, opened;
     public Flyout(double width, Func<UIElement> build) { this.width = width; this.build = build; }
     public bool Open => window?.IsVisible == true;
 
@@ -28,14 +28,15 @@ public sealed class Flyout
             window.Deactivated += (_, _) => { // Opened from outside, the panel can lose the front at once: it stays until the next click elsewhere.
                 if (Host.Env("KEEP") == null && (DateTime.UtcNow - opened).TotalMilliseconds > 500) { closed = DateTime.UtcNow; window.Hide(); } };
             window.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) window.Hide(); };
-            window.SizeChanged += (_, _) => Place();
+            // The window itself takes its new height only after this event.
+            window.SizeChanged += (_, _) => window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, Place);
             window.SourceInitialized += (_, _) =>
             {
                 var h = new WindowInteropHelper(window).Handle; // never in Alt+Tab
                 Native.SetWindowLongPtr(h, Native.GWL_EXSTYLE, (IntPtr)((long)Native.GetWindowLongPtr(h, Native.GWL_EXSTYLE) | Native.WS_EX_TOOLWINDOW));
             };
         }
-        opened = DateTime.UtcNow; Rebuild(); window.Show(); Theme.Dress(window); Place(); window.Activate(); Native.SetForegroundWindow(new WindowInteropHelper(window).Handle);
+        opened = DateTime.UtcNow; on = Display.UnderPointer(); Rebuild(); window.Show(); Theme.Dress(window); Place(); window.Activate(); Native.SetForegroundWindow(new WindowInteropHelper(window).Handle);
     }
     public void Hide() => window?.Hide();
     /// Call it when what is on show has changed. Not while a slider is being dragged.
@@ -44,9 +45,9 @@ public sealed class Flyout
     void Place()
     {
         if (window == null || new WindowInteropHelper(window).Handle is var h && h == IntPtr.Zero) return;
-        var d = Display.UnderPointer(); Native.GetWindowRect(h, out var r); int gap = (int)(12 * d.Scale);
+        var d = on ?? Display.UnderPointer(); Native.GetWindowRect(h, out var r); int gap = (int)(12 * d.Scale);
         // Next to the clock: the bottom right, or wherever the taskbar is.
-        int x = d.Work.Right - r.Width - gap, y = d.Work.Top > d.Bounds.Top ? d.Work.Top + gap : d.Work.Bottom - r.Height - gap;
+        int x = d.Work.Right - r.Width - gap, y = d.Work.Top > d.Bounds.Top ? d.Work.Top + gap : Math.Max(d.Work.Top, d.Work.Bottom - r.Height - gap);
         if (d.Work.Left > d.Bounds.Left) x = d.Work.Left + gap;
         Native.SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
     }

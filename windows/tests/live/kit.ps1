@@ -77,7 +77,7 @@ function LikeAPerson([switch]$NoPanel) {
 function OpenNotepad($x, $y, $w, $h) {
   $old = [Win]::Of(0); Start-Process notepad.exe; $script:np = [IntPtr]::Zero
   Until 20 { $script:np = [Win]::Of(0) | Where-Object { $_ -notin $old -and [Win]::Class($_) -eq 'Notepad' } | Select-Object -First 1; $script:np } | Out-Null
-  if (-not $script:np) { throw 'Notepad did not open' }
+  if (-not $script:np -or $script:np -eq [IntPtr]::Zero) { throw 'Notepad did not open' }
   [Win]::MoveWindow($script:np, $x, $y, $w, $h, $true) | Out-Null; Start-Sleep -Milliseconds 500; return $script:np
 }
 # Alt lets a program that is not in front bring a window to the front.
