@@ -6,3 +6,5 @@ dist/
 state.json
 site/dist/
 .netlify/
+windows/**/bin/
+windows/**/obj/
