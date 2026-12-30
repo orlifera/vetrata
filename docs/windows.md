@@ -32,7 +32,7 @@ Browser tabs are not listed one by one, as Windows can do with Edge.
 
 While a program that runs as administrator is in front, Windows hides the keyboard from other programs, and you get Windows' own Alt+Tab. The same happens on the screen that asks for permission.
 
-Windows takes the keyboard away from a program that answers too slowly, without telling it. Vetrata notices at the next key you press and takes it back. If anything goes wrong, switch Vetrata off or quit it: Windows' own Alt+Tab is back at once, also after a crash.
+Windows takes the keyboard away from a program that answers too slowly, without telling it. Vetrata notices at the next key you press and takes it back. The test takes the keyboard away on purpose to check this, because GitHub's machine never did it by itself. If anything goes wrong, switch Vetrata off or quit it: Windows' own Alt+Tab is back at once, also after a crash.
 
 Vetrata acts on Alt+Tab, and on other keys only while the board is open. It keeps nothing of what you type and never goes online. Settings are in `%APPDATA%\Vetrata\state.json`, and problems are written to `log.txt` next to it.
 

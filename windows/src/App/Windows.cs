@@ -19,7 +19,7 @@ static class Windows
     static readonly ConcurrentDictionary<nint, (BitmapSource? Small, BitmapSource? Large)> icons = new();
     static readonly ConcurrentDictionary<string, BitmapSource?> files = new(StringComparer.OrdinalIgnoreCase);
     static volatile Dictionary<nint, string> folders = [];
-    static int turn, switching;
+    static int turn, switching; static nint last;
     /// A window was chosen, and Windows has not brought it to the front yet.
     public static bool Switching => Volatile.Read(ref switching) > 0;
 
@@ -113,9 +113,12 @@ static class Windows
             {
                 var time = Stopwatch.StartNew();
                 while (released && Native.Held(Native.VK_MENU) && time.ElapsedMilliseconds < 100) Thread.Sleep(1);
+                nint from = Native.GetForegroundWindow(), previous = last; last = h;
                 if (Native.IsIconic(h)) Native.ShowWindowAsync(h, Native.SW_RESTORE);
                 for (int i = 0; i < 8 && me == Volatile.Read(ref turn) && Native.IsWindow(h); i++)
                 {
+                    // Something else came to the front in the meantime, and that is what the person wants now.
+                    if (i > 0 && Native.GetForegroundWindow() is var f and not 0 && f != from && Top(f) != previous) return;
                     // A program with a question open takes the front with that.
                     var popup = Native.GetLastActivePopup(h); if (!Native.IsWindowVisible(popup)) popup = h;
                     Native.SendStill(); Native.SetForegroundWindow(popup); if (i > 2) Native.SwitchToThisWindow(popup, true);

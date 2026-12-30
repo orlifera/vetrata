@@ -94,6 +94,7 @@ Front $a; [More]::Down($ALT); [More]::Down($SHIFT); [More]::Tap($TAB); [More]::U
 Front $a; Hold; [More]::Tap(0x27); [More]::Tap(0x27); [More]::Tap(0x25); $bd = Board; $want = Step $bd $bd.Start 1; Release; Check 'the arrow keys move' (FrontIs $want) (Who)
 Front $a; Hold; [More]::Tap(0x28); Picture 'board-down' | Out-Null; [More]::Tap(0x26); $bd = Board; Release; Check 'down and up comes back' (FrontIs $bd.Start) (Who)
 Front $a; Hold; [More]::Tap(0x27); $bd = Board; $want = Step $bd $bd.Start 1; [More]::Tap(0x0D); Check 'Enter goes there while Alt is held' (FrontIs $want) (Who); Release
+foreach ($i in 1..15) { Front $a; [More]::Down($ALT); [More]::Tap($TAB); Start-Sleep -Milliseconds 150; [More]::Tap(0x0D); $w = (Board).Start; $ok = FrontIs $w; Release; Front $c; Start-Sleep -Milliseconds 300; if (-not $ok -or [Win]::GetForegroundWindow() -ne $c) { $taken++ } }; Check 'and never takes the front back later' (-not $taken) "$taken of 15"
 
 Front $c; $text = [More]::Text($c); Hold; [More]::Tap(0x51); [More]::Tap($ESC); Start-Sleep -Milliseconds 200
 Check 'Esc closes the board' (-not (BoardWindow)); Release; Start-Sleep -Milliseconds 500
@@ -139,9 +140,9 @@ Check 'the first board is as quick as the others' ($ready[0] -lt 150) $ready[0]
 $process.Refresh(); $now = [More]::GetGuiResources($process.Handle, 1) + [More]::GetGuiResources($process.Handle, 0); Check 'nothing is left behind after all this' ($now -lt $gui + 40 -and $process.HandleCount -lt $handles + 150) "$gui to $now, $handles to $($process.HandleCount)"
 Start-Sleep 3; $cpu = $process.TotalProcessorTime; Start-Sleep 6; $process.Refresh(); $used = ($process.TotalProcessorTime - $cpu).TotalMilliseconds; Check 'at rest it does next to nothing' ($used -lt 120) "$used ms in 6 s"
 
-# Windows takes away a hook that is too slow. The app notices and puts it back. First by being slow, then by losing it outright.
+# Windows takes away a hook that is too slow. The app notices and puts it back. GitHub's machine keeps even a slow one, so the test also takes it away by itself.
 $back = { @(Select-String -Path "$($app.Data)/log.txt" -Pattern 'taken the keyboard hook away').Count }
-Front $b; Front $a; [More]::Post('app.vetrata.test.stall'); Start-Sleep -Milliseconds 500; foreach ($i in 1..34) { [More]::Tap(0x24); Start-Sleep -Milliseconds 1600; if ((& $back) -gt 0) { break } }
+Front $b; Front $a; [More]::Post('app.vetrata.test.stall'); Start-Sleep -Milliseconds 500; foreach ($i in 1..12) { [More]::Tap(0x24); Start-Sleep -Milliseconds 1600; if ((& $back) -gt 0) { break } }
 $slow = @(Select-String -Path "$($app.Data)/log.txt" -Pattern 'slow answer').Count; "  $slow slow answers in $i keys, put back $(& $back) times"; Select-String -Path "$($app.Data)/log.txt" -Pattern 'slow answer' | Select-Object -Last 1 | ForEach-Object { "  $($_.Line)" }
 Start-Sleep 3; $n = & $back; [More]::Post('app.vetrata.test.lose'); Start-Sleep 2; Front $b; [More]::Tap(0x24); Start-Sleep 1; Check 'a lost hook comes back with the next key' ((& $back) -eq $n + 1) "$n to $(& $back)"
 Start-Sleep 2; Front $b; Front $a; Hold; Check 'and the board opens again' ([bool](BoardWindow)); Release; Check 'and switches' (FrontIs $b) (Who)
