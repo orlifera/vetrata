@@ -65,7 +65,7 @@ $a = OpenFile "$code/bakery-site list.txt" 40 60 420 300; $b = OpenFile "$code/b
 # Windows guards the front with a time limit. Servers can have it at zero, and then everybody may take the front and the test would prove nothing.
 Front $a; "  the guard of the front was $([More]::LockTimeout) ms"; [More]::LockTimeout = 200000; Check 'Windows guards the front, as on a PC' ([More]::LockTimeout -eq 200000) ([More]::LockTimeout)
 Front $b; Front $a; QuickTap; Check "before: Windows' own Alt+Tab works here" (FrontIs $b) (Who)
-$ask = "Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr h); }'; Start-Sleep 6; [W]::SetForegroundWindow([IntPtr]$([long]$c))"
+$ask = "Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport(`"user32.dll`")] public static extern bool SetForegroundWindow(IntPtr h); }'; Start-Sleep 6; [W]::SetForegroundWindow([IntPtr]$([long]$c))"
 Front $a; $asker = Start-Process powershell.exe "-NoProfile -EncodedCommand $([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ask)))" -NoNewWindow -PassThru; Start-Sleep 4; [More]::Tap(0x24); $asker.WaitForExit(30000) | Out-Null; Start-Sleep -Milliseconds 500 # a new program may take the front until the next key
 Check 'a program that just asks for the front does not get it' ([Win]::GetForegroundWindow() -eq $a) (Who)
 
