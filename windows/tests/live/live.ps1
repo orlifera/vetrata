@@ -53,6 +53,11 @@ function Hold { [More]::Down($ALT); Start-Sleep -Milliseconds 30; [More]::Tap($T
 function Release { [More]::Up($ALT) }
 function QuickTap { [More]::Down($ALT); Start-Sleep -Milliseconds 15; [More]::Down($TAB); Start-Sleep -Milliseconds 15; [More]::Up($TAB); [More]::Up($ALT) }
 
+# Alt+Tab as people press it, answered by Windows: its own switcher is on the screen, and letting go switches. It is slow the first time, too slow for a quick press.
+function WindowsOwn($what, $to, $name) {
+  Hold; $own = Until 5 { [Win]::Class([Win]::GetForegroundWindow()) -eq 'XamlExplorerHostIslandWindow' }; $who = Who; if ($name) { Picture $name | Out-Null }; Release
+  Check "$what Windows' own Alt+Tab opens" $own $who; Check "$what and switches" (FrontIs $to) (Who); Start-Sleep -Milliseconds 500
+}
 Snapshot 'panel-light' '{"parents":["C:\\Code","D:\\Clients"]}' @{ VETRATA_LOOK = 'light' }
 Snapshot 'panel-dark' '{"on":false}' @{ VETRATA_LOOK = 'dark' }
 Snapshot 'board-light' '{}' @{ VETRATA_LOOK = 'light'; VETRATA_SWITCHER = '1' }
@@ -64,7 +69,7 @@ $a = OpenFile "$code/bakery-site list.txt" 40 60 420 300; $b = OpenFile "$code/b
 
 # Windows guards the front with a time limit. Servers can have it at zero, and then everybody may take the front and the test would prove nothing.
 Front $a; "  the guard of the front was $([More]::LockTimeout) ms"; [More]::LockTimeout = 200000; Check 'Windows guards the front, as on a PC' ([More]::LockTimeout -eq 200000) ([More]::LockTimeout)
-Front $b; Front $a; QuickTap; Check "before: Windows' own Alt+Tab works here" (FrontIs $b) (Who)
+Front $b; Front $a; WindowsOwn 'before:' $b
 $ask = "Add-Type 'using System; using System.Runtime.InteropServices; public static class W { [DllImport(`"user32.dll`")] public static extern bool SetForegroundWindow(IntPtr h); }'; Start-Sleep 6; [W]::SetForegroundWindow([IntPtr]$([long]$c))"
 Front $a; $asker = Start-Process powershell.exe "-NoProfile -EncodedCommand $([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ask)))" -NoNewWindow -PassThru; Start-Sleep 4; [More]::Tap(0x24); $asker.WaitForExit(30000) | Out-Null; Start-Sleep -Milliseconds 500 # a new program may take the front until the next key
 Check 'a program that just asks for the front does not get it' ([Win]::GetForegroundWindow() -eq $a) (Who)
@@ -149,15 +154,14 @@ Start-Sleep 2; Front $b; Front $a; Hold; Check 'and the board opens again' ([boo
 TrayPicture $app 'tray-on'
 
 # The end of the app, however it comes, gives Alt+Tab back to Windows.
-$n = Shown; Front $b; Front $a; StopApp $app; Start-Sleep 1; QuickTap; Check "after a crash Windows' own Alt+Tab works" (FrontIs $b) (Who)
-Hold; Picture 'after-a-crash' | Out-Null; Release; Start-Sleep -Milliseconds 500
+$n = Shown; Front $b; Front $a; StopApp $app; Start-Sleep 1; WindowsOwn 'after a crash:' $b 'after-a-crash'
 
 # Off, with the switch in the panel.
 $app = StartApp 'off' '{}' @{ VETRATA_PANEL = '1'; VETRATA_KEEP = '1' }; Start-Sleep 4; Picture 'panel-on-desktop' | Out-Null
 $panel = [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Vetrata' -and [Win]::OnScreen($_, 200) } | Select-Object -First 1; Check 'the panel opens' ([bool]$panel)
 $r = New-Object Win+Rect; [Win]::GetWindowRect($panel, [ref]$r) | Out-Null; [Win]::Click($r.Right - 50, $r.Top + 38); Start-Sleep 1; Picture 'panel-off' | Out-Null
 Check 'the switch in the panel is saved' ((Get-Content "$($app.Data)/state.json" | ConvertFrom-Json).on -eq $false)
-Front $b; Front $a; QuickTap; Check "switched off, Windows' own Alt+Tab works" (FrontIs $b) (Who); Check 'and Vetrata stays out of it' (-not (Select-String -Path "$($app.Data)/log.txt" -Pattern 'board ready' -Quiet))
+Front $b; Front $a; WindowsOwn 'switched off:' $b; Check 'and Vetrata stays out of it' (-not (Select-String -Path "$($app.Data)/log.txt" -Pattern 'board ready' -Quiet))
 TrayPicture $app 'tray-off'; StopApp $app
 LikeAPerson
 Finish
