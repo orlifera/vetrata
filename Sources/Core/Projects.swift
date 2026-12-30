@@ -63,7 +63,7 @@ struct Board: Equatable {
     static func place(_ groups: [Group], columns: Int) -> [[Segment]] {
         var rows: [[Segment]] = [], used = 0
         for g in groups {
-            var left = g.panes[...]
+            var left = ArraySlice(g.panes)
             if used + left.count > columns || rows.isEmpty { rows.append([]); used = 0 }
             while !left.isEmpty {
                 if used == columns { rows.append([]); used = 0 }

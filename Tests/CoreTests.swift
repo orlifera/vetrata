@@ -49,4 +49,9 @@ final class CoreTests: XCTestCase {
     func testSettingsWithMissingKeysKeepTheirDefaults() throws {
         let s = try JSONDecoder().decode(AppState.self, from: Data(#"{"parents":["/a"]}"#.utf8)); XCTAssertTrue(s.on); XCTAssertEqual(s.parents, ["/a"])
     }
+    func testAnEmptySettingsFileKeepsEveryDefault() throws { XCTAssertEqual(try JSONDecoder().decode(AppState.self, from: Data("{}".utf8)), AppState()) }
+    func testAnAppWithoutWindowsHasItsOwnPlace() {
+        let g = Projects.group([pane(1, "shop"), Pane(window: nil, pid: 1, app: "Notes", title: "")], all); var b = Board(); b.rows = Board.place(g, columns: 4)
+        XCTAssertEqual(b.order.map(\.id), ["w1", "p1"], "process 1 is not window 1"); XCTAssertEqual(b.moved("w1", .next), "p1"); XCTAssertEqual(b.moved("p1", .next), "w1")
+    }
 }
