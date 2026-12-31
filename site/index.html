@@ -20,7 +20,7 @@
   img { display: block; max-width: 100%; height: auto; } a { color: inherit; text-underline-offset: 3px; }
   h1, h2 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
   h1 { font-size: clamp(42px, 6.4vw, 86px); } h2 { font-size: clamp(32px, 4.2vw, 54px); }
-  p { margin: 0; max-width: 54ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } kbd { font: inherit; font-weight: 600; } .small { font-size: 15px; }
+  p { margin: 0; max-width: 54ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } kbd { font: inherit; font-weight: 600; } .small { font-size: 16px; } .small code { font-size: .8em; }
   :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
   header { padding-block: 64px 36px; display: grid; gap: 20px; } header p { font-size: 20px; }
@@ -37,18 +37,20 @@
   .dark { background: #171d2c; } .light { background: #f6f6f4; }
   #said { min-height: 1.6em; padding-top: 16px; }
   main > section { padding-block: 64px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 64px; align-items: center; } .two > div > * + * { margin-top: 18px; }
-  .two .panel { width: 310px; justify-self: center; border-radius: 14px; } figure { margin: 36px 0 0; } figure img { border-radius: 16px; } figcaption { font-size: 15px; padding-top: 10px; color: #b9c1d8; }
+  .two .panel { width: 310px; justify-self: center; border-radius: 14px; } figure { margin: 36px 0 0; } figure img { border-radius: 16px; } figcaption { font-size: 16px; padding-top: 10px; color: #b9c1d8; }
   ol, ul { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
-  footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+  footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 16px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } header { padding-top: 44px; } .glass { padding: 28px 14px; } .board { padding: 14px; border-radius: 24px; } .tile { width: 142px; } .tile i { height: 84px; } main > section { padding-block: 44px; } }
+  @media (max-width: 360px) { .tile { width: 118px; } .tile i { height: 72px; } }
+  @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
 <header class="wrap"><h1>See your windows before you switch</h1><p>Vetrata replaces Command-Tab on your Mac. It shows your windows as large live previews, and keeps the ones from the same project together.</p><a class="get" href="#install">Get Vetrata</a></header>
-<div class="glass">
+<section class="glass" aria-label="Try it: a board of sample windows">
   <svg viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true"><g stroke="#141a2b" stroke-width="9" stroke-linejoin="round"><path fill="#2f86cc" d="M0 0h330l-70 210L0 170z"/><path fill="#f0a94b" d="M330 0h420l60 190-300 90-250-70z"/><path fill="#d2563f" d="M750 0h450v150l-390 40z"/><path fill="#2b8873" d="M0 170l260 40-60 350H0z"/><path fill="#c9607f" d="M260 210l250 70 40 280H200z"/><path fill="#6656c4" d="M510 280l300-90 130 370H550z"/><path fill="#3aa0c8" d="M810 190l390-40v410H940z"/></g></svg>
   <div><div class="board" id="board" role="listbox" aria-label="Sample windows" aria-orientation="horizontal"></div></div>
-</div>
+</section>
 <main class="wrap">
   <p id="said" role="status">Try it: click a window, or use the arrow keys.</p>
   <section><div class="two"><div><h2>The keys you already know</h2><p>Hold <kbd>⌘</kbd> and press <kbd>Tab</kbd> to move along. The arrow keys work too, and so does the mouse. Let go to switch, or press <kbd>Esc</kbd> to stay.</p></div><div><p>A quick press takes you back to the last window, without showing anything.</p><p>The previews are live, so you can see whether the build has finished before you go there.</p></div></div>
@@ -56,11 +58,11 @@
   <section class="two"><div><h2>Your editor, terminal and browser, side by side</h2><p>Tell Vetrata where you keep your projects. Each folder in there becomes a group.</p><p>A window joins a group when its file is in that folder, or when its title mentions the folder’s name. The rest goes under “Everything else”.</p></div><img class="panel" src="panel.webp" alt="Vetrata’s panel, with a switch and the list of project folders" width="620" height="580" loading="lazy"></section>
   <section class="two" style="align-items:start"><div><h2>What it needs, and why</h2><p>Your Mac asks you to allow two things.</p></div><ul><li><b>Accessibility</b>, to answer Command-Tab and bring a window to the front. It acts on Command-Tab, and on other keys only while the board is open.</li><li><b>Screen Recording</b>, for the previews and window titles. The pictures stay in memory and are gone when you let go.</li><li>Vetrata never goes online.</li></ul></section>
   <section class="two" id="install" style="align-items:start"><div><h2>Put it on your Mac</h2><p>You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><p><a class="get" href="Vetrata.zip" download>Download for Mac</a></p><p class="small">Vetrata VERSION, SIZE_MB MB</p></div>
-    <div><ol><li>Unzip the download and drag <b>Vetrata</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li><li>Click Vetrata in the menu bar and allow the two things it asks for.</li></ol><p class="small">Windows on another Space, and minimised ones, appear as their app’s icon without a preview.</p><p class="small">To check the download, run <code>shasum -a 256 ~/Downloads/Vetrata.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></section>
+    <div><ol><li>Unzip the download and drag <b>Vetrata</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li><li>Click Vetrata in the menu bar and allow the two things it asks for.</li></ol><p class="small">Windows on another Space, and minimised ones, appear as their app’s icon without a preview.</p><p class="small">To check the download, run <code>shasum <span style="white-space:nowrap">-a</span> 256 ~/Downloads/Vetrata.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></section>
   <section class="two" id="windows" style="align-items:start"><div><h2>On Windows&nbsp;11, in beta</h2><p>The same board for Alt+Tab. It needs no permissions, and minimised windows have their own place on it.</p><p><a class="get" href="WINDOWS_URL/Vetrata-win-x64.zip">Download for Windows</a></p><p class="small">WINDOWS_MB MB. There is also one <a href="WINDOWS_URL/Vetrata-win-arm64.zip">for a PC with an Arm chip</a>.</p></div>
     <div><ol><li>Unzip the download where you want to keep it, and open <b>Vetrata.exe</b>.</li><li>Windows will warn that it doesn’t know who made it. Choose <b>More info</b>, then <b>Run anyway</b>.</li><li>Click Vetrata next to the clock, perhaps behind the <b>^</b>, and add the folder with your projects.</li></ol><p class="small">It passes its tests on a Windows machine at GitHub, but nobody has used it on a real PC yet.</p><p class="small">While a program that runs as administrator is in front, you get Windows’ own Alt+Tab.</p></div></section>
 </main>
-<footer class="wrap"><a href="https://github.com/orlifera/vetrata">Source on GitHub</a><a href="https://lanterna-app.netlify.app/">Lanterna, which dims the windows you’re not using</a><span>Made by Orlando Ferazzani</span><a href="https://github.com/orlifera">GitHub</a><a href="https://orlandoferazzani.dev/">Portfolio</a></footer>
+<footer class="wrap"><a href="https://github.com/orlifera/vetrata">Source on GitHub</a><a href="https://lanterna-app.netlify.app/">Lanterna, which dims the windows you’re not using</a><a href="https://citofono-app.netlify.app/">Citofono, a notch for Claude Code</a><a href="https://cantina-mac.netlify.app/">Cantina, clear out old build leftovers</a><span>Made by Orlando Ferazzani</span><a href="https://github.com/orlifera">GitHub</a><a href="https://orlandoferazzani.dev/">Portfolio</a></footer>
 <script>
 {
   const board = document.getElementById("board"), said = document.getElementById("said");
