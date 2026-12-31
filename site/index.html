@@ -41,12 +41,14 @@
   ol, ul { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
   footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 16px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } header { padding-top: 44px; } .glass { padding: 28px 14px; } .board { padding: 14px; border-radius: 24px; } .tile { width: 142px; } .tile i { height: 84px; } main > section { padding-block: 44px; } }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.badges a { display: block; line-height: 0; }
   @media (max-width: 360px) { .tile { width: 118px; } .tile i { height: 72px; } }
   @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
-<header class="wrap"><h1>See your windows before you switch</h1><p>Vetrata replaces Command-Tab on your Mac. It shows your windows as large live previews, and keeps the ones from the same project together.</p><a class="get" href="#install">Get Vetrata</a></header>
+<header class="wrap"><h1>See your windows before you switch</h1><p>Vetrata replaces Command-Tab on your Mac. It shows your windows as large live previews, and keeps the ones from the same project together.</p><a class="get" href="#install">Get Vetrata</a><p class="badges"><a href="https://github.com/orlifera/vetrata/actions/workflows/tests.yml"><img src="badges/tests.svg" alt="Tests, latest result" height="24"></a><a href="https://github.com/orlifera/vetrata#tests" title="The share of the app’s logic that the tests run. Windows and calls to macOS aren’t counted."><img src="badges/coverage.svg" alt="Test coverage of the app’s logic" height="24"></a><a href="https://github.com/orlifera/vetrata/releases/latest"><img src="badges/version.svg" alt="Latest version" height="24"></a></p></header>
 <section class="glass" aria-label="Try it: a board of sample windows">
   <svg viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true"><g stroke="#141a2b" stroke-width="9" stroke-linejoin="round"><path fill="#2f86cc" d="M0 0h330l-70 210L0 170z"/><path fill="#f0a94b" d="M330 0h420l60 190-300 90-250-70z"/><path fill="#d2563f" d="M750 0h450v150l-390 40z"/><path fill="#2b8873" d="M0 170l260 40-60 350H0z"/><path fill="#c9607f" d="M260 210l250 70 40 280H200z"/><path fill="#6656c4" d="M510 280l300-90 130 370H550z"/><path fill="#3aa0c8" d="M810 190l390-40v410H940z"/></g></svg>
   <div><div class="board" id="board" role="listbox" aria-label="Sample windows" aria-orientation="horizontal"></div></div>

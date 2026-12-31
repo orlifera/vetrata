@@ -4,6 +4,8 @@
 
 # Vetrata
 
+[![Tests](https://raw.githubusercontent.com/orlifera/vetrata/badges/tests.svg)](https://github.com/orlifera/vetrata/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/vetrata/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/vetrata/badges/version.svg)](https://github.com/orlifera/vetrata/releases/latest)
+
 **Command-Tab with large live previews, grouped by project.**
 
 Native Swift, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.
